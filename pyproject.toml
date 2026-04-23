@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-io-scrubber"
+version = "0.1.0"
+description = "Redaction of personally identifiable information and credentials in text streams and automated agent I/O"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pillow>=10.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_io_scrubber"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/agent_io_scrubber", "tests", "scripts", "k8s", "examples", "README.md", "Makefile", "docs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

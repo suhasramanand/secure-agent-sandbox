@@ -1,0 +1,20 @@
+# Optional dev overlay: broad HTTPS egress (blocks link-local metadata). Unioned with base core egress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agent-egress-dev-https
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: secure-agent
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.169.254/32
+      ports:
+        - protocol: TCP
+          port: 443

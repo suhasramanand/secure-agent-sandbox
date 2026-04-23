@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies and run unit tests
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest -q
+      - name: Build Kustomize manifests
+        run: |
+          kubectl kustomize k8s/overlays/ci > /tmp/ci.yaml
+          kubectl kustomize k8s/overlays/local > /tmp/local.yaml
+          test -s /tmp/ci.yaml
+          test -s /tmp/local.yaml
+          grep -q '^kind: Namespace$' /tmp/ci.yaml
+          grep -q 'kind: NetworkPolicy' /tmp/local.yaml
